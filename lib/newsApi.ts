@@ -1,4 +1,4 @@
-const NEWS_API_KEY = "32a7ce885bfd4016bf1bcd33f7fa39ea";
+const NEWS_API_KEY = "33ab8ea182e34bd1933ccbb4ef1a65b4";
 
 const BASE_URL = "https://newsapi.org/v2";
 
@@ -49,34 +49,105 @@ const filterValidArticles = (articles: NewsArticle[]): NewsArticle[] => {
 };
 
 export const getVergeNews = async (
-  category?: NewsCategory
+  category?: NewsCategory,
+  page: number = 1,
+  pageSize: number = 20
 ): Promise<NewsArticle[]> => {
   try {
-    // Calculate date 7 days ago
     const sevenDaysAgo = new Date();
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
     const fromDate = sevenDaysAgo.toISOString().split("T")[0];
 
-    // Fetch news based on category
     const categoryParam = category?.toLowerCase() || "general";
     const response = await fetch(
-      `${BASE_URL}/top-headlines?country=us&category=${categoryParam}&from=${fromDate}&sortBy=publishedAt&apiKey=${NEWS_API_KEY}`
+      `${BASE_URL}/top-headlines?country=us&category=${categoryParam}&from=${fromDate}&page=${page}&pageSize=${pageSize}&sortBy=publishedAt&apiKey=${NEWS_API_KEY}`
     );
 
     if (!response.ok) {
-      throw new Error("Failed to fetch news");
+      throw new Error("Failed to Fetch News");
     }
 
     const data = await response.json();
     let articles = data.articles;
 
-    // Filter out articles with null fields
     articles = filterValidArticles(articles);
 
-    // Sort by date
     return sortByDate(articles);
   } catch (error) {
-    console.error("Error fetching news:", error);
+    console.error("Error Fetching News:", error);
     return [];
+  }
+};
+
+export interface EverythingParams {
+  q: string;
+  searchIn?: string;
+  sources?: string;
+  domains?: string;
+  excludeDomains?: string;
+  from?: string;
+  to?: string;
+  language?: string;
+  sortBy?: "relevancy" | "popularity" | "publishedAt";
+  page?: number;
+  pageSize?: number;
+}
+
+export const getEverythingNews = async (
+  params: EverythingParams
+): Promise<{ articles: NewsArticle[]; totalResults: number }> => {
+  try {
+    const {
+      q,
+      searchIn,
+      sources,
+      domains,
+      excludeDomains,
+      from,
+      to,
+      language = "en",
+      sortBy = "publishedAt",
+      page = 1,
+      pageSize = 20,
+    } = params;
+
+    if (!q || q.trim().length === 0) {
+      return { articles: [], totalResults: 0 };
+    }
+
+    const queryParams = new URLSearchParams({
+      q: encodeURIComponent(q),
+      language,
+      sortBy,
+      page: page.toString(),
+      pageSize: pageSize.toString(),
+      apiKey: NEWS_API_KEY,
+    });
+
+    if (searchIn) queryParams.append("searchIn", searchIn);
+    if (sources) queryParams.append("sources", sources);
+    if (domains) queryParams.append("domains", domains);
+    if (excludeDomains) queryParams.append("excludeDomains", excludeDomains);
+    if (from) queryParams.append("from", from);
+    if (to) queryParams.append("to", to);
+
+    const response = await fetch(
+      `${BASE_URL}/everything?${queryParams.toString()}`
+    );
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.message || "Failed to Fetch News");
+    }
+
+    const data = await response.json();
+
+    return {
+      articles: data.articles || [],
+      totalResults: data.totalResults || 0,
+    };
+  } catch (error) {
+    console.error("Error Fetching Everything News:", error);
+    return { articles: [], totalResults: 0 };
   }
 };

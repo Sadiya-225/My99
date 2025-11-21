@@ -2,8 +2,10 @@ import {Text, ScrollView, TouchableOpacity} from 'react-native'
 import React, {useState} from 'react'
 import {router, useLocalSearchParams} from "expo-router";
 import {categories} from "@/constants/data";
+import { useTheme } from "@/context/ThemeContext";
 
 const Filters = () => {
+    const { colors } = useTheme();
     const params = useLocalSearchParams<{filter?: string}>();
     const [selectedCategory, setSelectedCategory] = useState(params.filter || 'General');
 
@@ -20,20 +22,25 @@ const Filters = () => {
     return (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mt-4">
             {categories.map((item, index) => (
-                <TouchableOpacity 
-                    onPress={() => handleCategoryPress(item.category)} 
-                    key={index} 
+                <TouchableOpacity
+                    onPress={() => handleCategoryPress(item.category)}
+                    key={index}
+                    style={{
+                        backgroundColor: selectedCategory === item.category ? '#0061FF' : colors.card,
+                        borderColor: colors.border,
+                    }}
                     className={`flex flex-col items-center mr-4 px-4 py-2 rounded-full ${
-                        selectedCategory === item.category 
-                            ? 'bg-primary-300' 
-                            : 'bg-primary-100 border border-primary-200'
+                        selectedCategory === item.category ? '' : 'border'
                     }`}
                 >
-                    <Text 
+                    <Text
+                        style={{
+                            color: selectedCategory === item.category ? '#FFFFFF' : colors.text
+                        }}
                         className={`text-sm ${
-                            selectedCategory === item.category 
-                                ? 'text-white font-rubik-bold mt-0.5' 
-                                : 'text-black-300 font-rubik'
+                            selectedCategory === item.category
+                                ? 'font-rubik-bold mt-0.5'
+                                : 'font-rubik'
                         }`}
                     >
                         {item.title}
