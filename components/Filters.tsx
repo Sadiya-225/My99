@@ -36,7 +36,7 @@ const Filters = () => {
               selectedCategory === item.category ? "#0061FF" : colors.card,
             borderColor: colors.border,
           }}
-          className={`flex flex-col items-center mr-4 mt-1 px-4 py-2 rounded-full ${
+          className={`flex flex-col items-center mr-4 px-4 py-2 rounded-full ${
             selectedCategory === item.category ? "" : "border"
           }`}
         >
@@ -45,9 +45,9 @@ const Filters = () => {
               color:
                 selectedCategory === item.category ? "#FFFFFF" : colors.text,
             }}
-            className={`text-sm ${
+            className={`text-sm mt-1 ${
               selectedCategory === item.category
-                ? "font-rubik-bold mt-0.5"
+                ? "font-rubik-bold"
                 : "font-rubik"
             }`}
           >
