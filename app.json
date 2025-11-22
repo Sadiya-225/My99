@@ -4,7 +4,7 @@
     "slug": "My99",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/ic_launcher-web.png",
     "scheme": "my99",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -13,11 +13,12 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/icon.png",
+        "foregroundImage": "./assets/images/mipmap-xxxhdpi/ic_launcher_foreground.png",
         "backgroundColor": "#ffffff"
       },
+      "icon": "./assets/images/ic_launcher-web.png",
       "package": "com.sadiya_025.My99",
-      "versionCode": 16,
+      "versionCode": 18,
       "targetSdkVersion": 35,
       "compileSdkVersion": 35,
       "minSdkVersion": 24
