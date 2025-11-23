@@ -47,28 +47,19 @@ const Search = () => {
   };
 
   return (
-    <View
-      style={{
-        backgroundColor: colors.card,
-        borderColor: colors.border,
-      }}
-      className="flex flex-row items-center justify-between px-4 rounded-lg border mt-6"
-    >
-      <View className="flex-1 flex flex-row items-center justify-start z-50">
-        <Image
-          source={icons.search}
-          className="size-4"
-          style={{ tintColor: colors.textSecondary }}
-        />
-        <TextInput
-          value={search}
-          onChangeText={handleSearch}
-          placeholder="Search for Latest News"
-          placeholderTextColor={colors.textSecondary}
-          style={{ color: colors.text, flex: 1 }}
-          className="text-medium font-rubik ml-2 flex-1 mt-1"
-        />
-      </View>
+    <View className="flex flex-row items-center mt-6 gap-2">
+      <TextInput
+        value={search}
+        onChangeText={handleSearch}
+        placeholder="Search for Latest News"
+        placeholderTextColor={colors.textSecondary}
+        style={{
+          backgroundColor: colors.card,
+          borderColor: colors.border,
+          color: colors.text,
+        }}
+        className="flex-1 px-4 py-3 rounded-lg border font-rubik"
+      />
     </View>
   );
 };

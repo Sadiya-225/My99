@@ -54,8 +54,8 @@ export default function Explore() {
       }
 
       if (append) {
-        setNews(prev => [...prev, ...articles]);
-        setFilteredNews(prev => [...prev, ...articles]);
+        setNews((prev) => [...prev, ...articles]);
+        setFilteredNews((prev) => [...prev, ...articles]);
       } else {
         setNews(articles);
         setFilteredNews(articles);
@@ -68,7 +68,6 @@ export default function Explore() {
       setLoadingMore(false);
     }
   };
-
 
   const filterNews = () => {
     let filtered = [...news];
@@ -120,7 +119,10 @@ export default function Explore() {
   };
 
   return (
-    <SafeAreaView style={{ backgroundColor: colors.background }} className="h-full">
+    <SafeAreaView
+      style={{ backgroundColor: colors.background }}
+      className="h-full"
+    >
       <FlatList
         data={filteredNews}
         refreshControl={
@@ -139,8 +141,8 @@ export default function Explore() {
               description: item.description || "",
               image: item.urlToImage || "",
               publishedAt: item.publishedAt,
-              category: params.filter || 'General',
-              author: item.author || ''
+              category: params.filter || "General",
+              author: item.author || "",
             }}
             onPress={() => handleCardPress(item)}
           />
