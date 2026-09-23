@@ -4,18 +4,17 @@ import "./global.css";
 import { useFonts } from "expo-font";
 import { ThemeProvider, useTheme } from "@/context/ThemeContext";
 import { StatusBar } from "expo-status-bar";
-import { Platform, View } from "react-native";
 
 function RootLayoutContent() {
   const { isDark } = useTheme();
 
   return (
     <>
-      <StatusBar
-        style={isDark ? "light" : "dark"}
-        backgroundColor={isDark ? "#000000" : "#FFFFFF"}
-        translucent={true}
-      />
+      {/* Edge-to-edge is always enabled from SDK 54+; `backgroundColor` and
+          `translucent` are deprecated/no-op on Android and are intentionally
+          omitted. Content insets are handled per-screen via SafeAreaView /
+          useSafeAreaInsets instead. */}
+      <StatusBar style={isDark ? "light" : "dark"} />
 
       <Stack>
         <Stack.Screen name="sign-in" options={{ headerShown: false }} />

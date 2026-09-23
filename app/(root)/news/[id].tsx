@@ -7,12 +7,12 @@ import {
   TouchableOpacity,
   View,
   Dimensions,
-  Platform,
   Linking,
   Share,
   Alert,
   ActivityIndicator,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { router, useLocalSearchParams } from "expo-router";
 import icons from "@/constants/icons";
 import images from "@/constants/images";
@@ -29,6 +29,7 @@ import { useTheme } from "@/context/ThemeContext";
 
 const NewsDetail = () => {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{
     id: string;
     title: string;
@@ -232,7 +233,7 @@ const NewsDetail = () => {
           <View
             className="z-50 absolute inset-x-4"
             style={{
-              top: Platform.OS === "ios" ? 70 : 40,
+              top: insets.top + 20,
             }}
           >
             <View className="flex flex-row items-center w-full justify-between">

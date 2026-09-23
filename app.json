@@ -3,7 +3,6 @@
     "name": "My99",
     "slug": "My99",
     "version": "1.0.0",
-    "orientation": "portrait",
     "icon": "./assets/images/ic_launcher-web.png",
     "scheme": "my99",
     "userInterfaceStyle": "automatic",
@@ -18,10 +17,7 @@
       },
       "icon": "./assets/images/ic_launcher-web.png",
       "package": "com.sadiya_025.My99",
-      "versionCode": 22,
-      "targetSdkVersion": 35,
-      "compileSdkVersion": 35,
-      "minSdkVersion": 24
+      "versionCode": 22
     },
     "web": {
       "bundler": "metro",
@@ -56,10 +52,10 @@
         "expo-build-properties",
         {
           "android": {
-            "compileSdkVersion": 35,
-            "targetSdkVersion": 35,
+            "compileSdkVersion": 36,
+            "targetSdkVersion": 36,
             "minSdkVersion": 24,
-            "buildToolsVersion": "35.0.0"
+            "buildToolsVersion": "36.0.0"
           }
         }
       ]

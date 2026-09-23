@@ -1,5 +1,6 @@
 import { Tabs } from "expo-router";
 import { Image, ImageSourcePropType, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import icons from "@/constants/icons";
 import { useTheme } from "@/context/ThemeContext";
@@ -37,6 +38,7 @@ const TabIcon = ({
 
 const TabsLayout = () => {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
 
   return (
     <Tabs
@@ -47,7 +49,8 @@ const TabsLayout = () => {
           position: "absolute",
           borderTopColor: colors.tabBar,
           borderTopWidth: 0,
-          minHeight: 70,
+          height: 70 + insets.bottom,
+          paddingBottom: insets.bottom,
         },
       }}
     >
