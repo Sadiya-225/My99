@@ -16,8 +16,7 @@
         "backgroundColor": "#ffffff"
       },
       "icon": "./assets/images/ic_launcher-web.png",
-      "package": "com.sadiya_025.My99",
-      "versionCode": 22
+      "package": "com.sadiya_025.My99"
     },
     "web": {
       "bundler": "metro",
