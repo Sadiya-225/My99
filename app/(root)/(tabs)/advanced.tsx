@@ -13,9 +13,10 @@ import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import icons from "@/constants/icons";
 import { Card } from "@/components/Cards";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import NoResults from "@/components/NoResults";
 import { getEverythingNews, NewsArticle } from "@/lib/newsApi";
+import { endOfLocalDay, startOfLocalDay, toLocalDateString } from "@/lib/dates";
 import { useTheme } from "@/context/ThemeContext";
 
 interface QueryTerm {
@@ -78,6 +79,11 @@ export default function AdvancedSearch() {
   const [page, setPage] = useState(1);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(true);
+  const [searchError, setSearchError] = useState<string | null>(null);
+
+  const sourcesScrollRef = useRef<ScrollView>(null);
+  const domainsScrollRef = useRef<ScrollView>(null);
+  const languageScrollRef = useRef<ScrollView>(null);
 
   const buildQuery = (): string => {
     return queryTerms
@@ -136,20 +142,20 @@ export default function AdvancedSearch() {
   const getMaxFromDate = () => {
     const today = new Date();
     today.setDate(today.getDate() - 30);
-    return today.toISOString().split("T")[0];
+    return toLocalDateString(today);
   };
 
   const getTodayDate = () => {
-    return new Date().toISOString().split("T")[0];
+    return toLocalDateString(new Date());
   };
 
   const selectFromDate = (date: Date) => {
-    setFromDate(date.toISOString().split("T")[0]);
+    setFromDate(toLocalDateString(date));
     setShowFromDatePicker(false);
   };
 
   const selectToDate = (date: Date) => {
-    setToDate(date.toISOString().split("T")[0]);
+    setToDate(toLocalDateString(date));
     setShowToDatePicker(false);
   };
 
@@ -164,6 +170,17 @@ export default function AdvancedSearch() {
     return dates;
   };
 
+  // YYYY-MM-DD strings compare in date order
+  const fromDateOptions = () =>
+    generateDateOptions().filter(
+      (date) => !toDate || toLocalDateString(date) <= toDate
+    );
+
+  const toDateOptions = () =>
+    generateDateOptions().filter(
+      (date) => !fromDate || toLocalDateString(date) >= fromDate
+    );
+
   const handleSearch = async (pageNum: number = 1, append: boolean = false) => {
     const query = buildQuery();
     if (!query.trim()) {
@@ -171,6 +188,7 @@ export default function AdvancedSearch() {
     }
 
     try {
+      setSearchError(null);
       if (!append) {
         setLoading(true);
         setHasSearched(true);
@@ -191,22 +209,29 @@ export default function AdvancedSearch() {
         params.sources = selectedSources.join(",");
       if (selectedDomains.length > 0)
         params.domains = selectedDomains.join(",");
-      if (fromDate) params.from = fromDate;
-      if (toDate) params.to = toDate;
+      if (fromDate) params.from = startOfLocalDay(fromDate);
+      if (toDate) params.to = endOfLocalDay(toDate);
 
       const result = await getEverythingNews(params);
 
-      setTotalResults(result.totalResults);
+      setHasMore(result.articles.length > 0);
 
-      if (result.articles.length === 0) {
-        setHasMore(false);
+      if (result.error) {
+        // Keep the results already on screen if only a later page failed
+        if (!append) {
+          setSearchError(result.error);
+          setNews([]);
+          setTotalResults(0);
+        }
+        return;
       }
+
+      setTotalResults(result.totalResults);
 
       if (append) {
         setNews((prev) => [...prev, ...result.articles]);
       } else {
         setNews(result.articles);
-        setHasMore(true);
         setPage(1);
       }
     } catch (error) {
@@ -255,6 +280,11 @@ export default function AdvancedSearch() {
     setTotalResults(0);
     setPage(1);
     setHasMore(true);
+    setSearchError(null);
+    // The default chip is first in each row, so bring it back into view
+    [sourcesScrollRef, domainsScrollRef, languageScrollRef].forEach((ref) =>
+      ref.current?.scrollTo({ x: 0, animated: true })
+    );
   };
 
   return (
@@ -295,6 +325,14 @@ export default function AdvancedSearch() {
         ListEmptyComponent={
           loading ? (
             <ActivityIndicator size="large" color="#0061FF" className="mt-5" />
+          ) : searchError ? (
+            <Text
+              style={{ color: colors.text }}
+              className="text-sm font-rubik text-center px-5 mt-2"
+              accessibilityRole="alert"
+            >
+              Search Failed: {searchError}
+            </Text>
           ) : hasSearched ? (
             <NoResults />
           ) : null
@@ -452,10 +490,30 @@ export default function AdvancedSearch() {
                 Sources
               </Text>
               <ScrollView
+                ref={sourcesScrollRef}
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 className="flex flex-row"
               >
+                <TouchableOpacity
+                  onPress={() => setSelectedSources([])}
+                  style={{
+                    backgroundColor:
+                      selectedSources.length === 0 ? "#0061FF" : colors.card,
+                    borderColor: colors.border,
+                  }}
+                  className="mr-2 py-2 px-4 rounded-full border"
+                >
+                  <Text
+                    style={{
+                      color:
+                        selectedSources.length === 0 ? "#FFFFFF" : colors.text,
+                    }}
+                    className="font-rubik-medium text-sm mt-1"
+                  >
+                    All Sources
+                  </Text>
+                </TouchableOpacity>
                 {SOURCES.map((source) => (
                   <TouchableOpacity
                     key={source.id}
@@ -500,10 +558,30 @@ export default function AdvancedSearch() {
                 Domains
               </Text>
               <ScrollView
+                ref={domainsScrollRef}
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 className="flex flex-row"
               >
+                <TouchableOpacity
+                  onPress={() => setSelectedDomains([])}
+                  style={{
+                    backgroundColor:
+                      selectedDomains.length === 0 ? "#0061FF" : colors.card,
+                    borderColor: colors.border,
+                  }}
+                  className="mr-2 py-2 px-4 rounded-full border"
+                >
+                  <Text
+                    style={{
+                      color:
+                        selectedDomains.length === 0 ? "#FFFFFF" : colors.text,
+                    }}
+                    className="font-rubik-medium text-sm mt-1"
+                  >
+                    All Domains
+                  </Text>
+                </TouchableOpacity>
                 {DOMAINS.map((domain) => (
                   <TouchableOpacity
                     key={domain.id}
@@ -594,6 +672,7 @@ export default function AdvancedSearch() {
                 Language
               </Text>
               <ScrollView
+                ref={languageScrollRef}
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 className="flex flex-row gap-2"
@@ -833,8 +912,8 @@ export default function AdvancedSearch() {
             </Text>
 
             <ScrollView showsVerticalScrollIndicator={false}>
-              {generateDateOptions().map((date) => {
-                const dateStr = date.toISOString().split("T")[0];
+              {fromDateOptions().map((date) => {
+                const dateStr = toLocalDateString(date);
                 const displayDate = date.toLocaleDateString("en-US", {
                   year: "numeric",
                   month: "long",
@@ -899,8 +978,8 @@ export default function AdvancedSearch() {
             </Text>
 
             <ScrollView showsVerticalScrollIndicator={false}>
-              {generateDateOptions().map((date) => {
-                const dateStr = date.toISOString().split("T")[0];
+              {toDateOptions().map((date) => {
+                const dateStr = toLocalDateString(date);
                 const displayDate = date.toLocaleDateString("en-US", {
                   year: "numeric",
                   month: "long",

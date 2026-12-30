@@ -1,9 +1,6 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
 
-const GEMINI_API_KEY = "AIzaSyDSmVuDQBBDe7d74vPRSzNFSRSLHqsyWSc";
-
-// Initialize Gemini AI
-const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
+const GEMINI_API_KEY = process.env.EXPO_PUBLIC_GEMINI_API_KEY;
 
 export interface AISummary {
   summary: string;
@@ -16,6 +13,11 @@ export const generateAISummary = async (
   content: string
 ): Promise<AISummary | null> => {
   try {
+    if (!GEMINI_API_KEY) {
+      throw new Error("EXPO_PUBLIC_GEMINI_API_KEY is not set");
+    }
+    const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
+
     const cleanContent = content
       .replace(/\[.*?\]/g, "")
       .replace(/\n+/g, " ")

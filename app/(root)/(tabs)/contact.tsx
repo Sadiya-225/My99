@@ -23,7 +23,10 @@ export default function Contact() {
       style={{ backgroundColor: colors.background }}
       className="h-full"
     >
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerClassName="pb-20"
+      >
         <View className="px-5">
           <View className="flex flex-row items-center justify-between mt-5">
             <TouchableOpacity

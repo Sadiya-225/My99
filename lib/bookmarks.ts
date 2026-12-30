@@ -98,13 +98,3 @@ export const toggleBookmark = async (
     return false;
   }
 };
-
-export const clearAllBookmarks = async (): Promise<boolean> => {
-  try {
-    await AsyncStorage.removeItem(BOOKMARKS_KEY);
-    return true;
-  } catch (error) {
-    console.error("Error clearing bookmarks:", error);
-    return false;
-  }
-};

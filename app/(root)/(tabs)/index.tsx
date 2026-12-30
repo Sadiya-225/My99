@@ -37,12 +37,6 @@ export default function Index() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
-  const [sortBy, setSortBy] = useState<"newest" | "oldest" | "relevance">(
-    "newest"
-  );
-  const [dateFilter, setDateFilter] = useState<
-    "today" | "week" | "month" | "all"
-  >("all");
   const params = useLocalSearchParams<{ query?: string; filter?: string }>();
   const router = useRouter();
 
@@ -67,7 +61,7 @@ export default function Index() {
     if (allNews.length > 0) {
       filterNews();
     }
-  }, [params.query, allNews, sortBy, dateFilter]);
+  }, [params.query, allNews]);
 
   const fetchLatestNews = async () => {
     try {
@@ -146,37 +140,10 @@ export default function Index() {
       );
     }
 
-    if (dateFilter !== "all") {
-      const now = new Date();
-      filtered = filtered.filter((article) => {
-        const articleDate = new Date(article.publishedAt);
-        const diffTime = Math.abs(now.getTime() - articleDate.getTime());
-        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-        switch (dateFilter) {
-          case "today":
-            return diffDays <= 1;
-          case "week":
-            return diffDays <= 7;
-          case "month":
-            return diffDays <= 30;
-          default:
-            return true;
-        }
-      });
-    }
-
-    if (sortBy === "newest") {
-      filtered.sort(
-        (a, b) =>
-          new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
-      );
-    } else if (sortBy === "oldest") {
-      filtered.sort(
-        (a, b) =>
-          new Date(a.publishedAt).getTime() - new Date(b.publishedAt).getTime()
-      );
-    }
+    filtered.sort(
+      (a, b) =>
+        new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
+    );
 
     setFilteredNews(filtered);
   };

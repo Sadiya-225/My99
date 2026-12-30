@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import {
-  FlatList,
   Image,
   ScrollView,
   Text,
@@ -43,7 +42,6 @@ const NewsDetail = () => {
   const windowHeight = Dimensions.get("window").height;
   const [relatedNews, setRelatedNews] = useState<NewsArticle[]>([]);
   const [loading, setLoading] = useState(true);
-  const [currentIndex, setCurrentIndex] = useState(0);
   const [bookmarked, setBookmarked] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [aiSummary, setAiSummary] = useState<AISummary | null>(null);
@@ -217,6 +215,7 @@ const NewsDetail = () => {
       <ScrollView
         showsVerticalScrollIndicator={false}
         style={{ backgroundColor: colors.background }}
+        contentContainerStyle={{ paddingBottom: insets.bottom }}
         scrollEventThrottle={16}
       >
         <View className="relative w-full" style={{ height: windowHeight / 2 }}>
@@ -484,9 +483,6 @@ const NewsDetail = () => {
                 <TouchableOpacity
                   key={article.url}
                   onPress={() => {
-                    setCurrentIndex(
-                      relatedNews.findIndex((a) => a.url === article.url)
-                    );
                     router.push({
                       pathname: "/news/[id]",
                       params: {

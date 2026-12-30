@@ -1,4 +1,4 @@
-const NEWS_API_KEY = "33ab8ea182e34bd1933ccbb4ef1a65b4";
+const NEWS_API_KEY = process.env.EXPO_PUBLIC_NEWS_API_KEY ?? "";
 
 const BASE_URL = "https://newsapi.org/v2";
 
@@ -84,7 +84,6 @@ export interface EverythingParams {
   searchIn?: string;
   sources?: string;
   domains?: string;
-  excludeDomains?: string;
   from?: string;
   to?: string;
   language?: string;
@@ -95,14 +94,17 @@ export interface EverythingParams {
 
 export const getEverythingNews = async (
   params: EverythingParams
-): Promise<{ articles: NewsArticle[]; totalResults: number }> => {
+): Promise<{
+  articles: NewsArticle[];
+  totalResults: number;
+  error?: string;
+}> => {
   try {
     const {
       q,
       searchIn,
       sources,
       domains,
-      excludeDomains,
       from,
       to,
       language = "en",
@@ -116,7 +118,7 @@ export const getEverythingNews = async (
     }
 
     const queryParams = new URLSearchParams({
-      q: encodeURIComponent(q),
+      q, // URLSearchParams already encodes this
       language,
       sortBy,
       page: page.toString(),
@@ -127,7 +129,6 @@ export const getEverythingNews = async (
     if (searchIn) queryParams.append("searchIn", searchIn);
     if (sources) queryParams.append("sources", sources);
     if (domains) queryParams.append("domains", domains);
-    if (excludeDomains) queryParams.append("excludeDomains", excludeDomains);
     if (from) queryParams.append("from", from);
     if (to) queryParams.append("to", to);
 
@@ -148,6 +149,10 @@ export const getEverythingNews = async (
     };
   } catch (error) {
     console.error("Error Fetching Everything News:", error);
-    return { articles: [], totalResults: 0 };
+    return {
+      articles: [],
+      totalResults: 0,
+      error: error instanceof Error ? error.message : "Failed to Fetch News",
+    };
   }
 };
