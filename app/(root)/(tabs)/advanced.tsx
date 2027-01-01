@@ -262,6 +262,7 @@ export default function AdvancedSearch() {
         publishedAt: article.publishedAt,
         category: "General",
         author: article.author || "",
+        source: article.source.name,
       },
     });
   };
@@ -304,6 +305,7 @@ export default function AdvancedSearch() {
               publishedAt: item.publishedAt,
               category: "General",
               author: item.author || "",
+              source: item.source.name,
             }}
             onPress={() => handleCardPress(item)}
           />

@@ -21,6 +21,7 @@ interface Props {
     publishedAt: string;
     category?: string;
     author?: string;
+    source?: string;
   };
   onPress?: () => void;
 }
@@ -64,8 +65,16 @@ export const FeaturedCard = ({
 
 export const Card = ({ item, onPress }: Props) => {
   const { colors } = useTheme();
-  const { $id, title, image, publishedAt, description, category, author } =
-    item;
+  const {
+    $id,
+    title,
+    image,
+    publishedAt,
+    description,
+    category,
+    author,
+    source,
+  } = item;
   const [bookmarked, setBookmarked] = useState(false);
 
   useEffect(() => {
@@ -102,6 +111,7 @@ export const Card = ({ item, onPress }: Props) => {
         publishedAt: publishedAt,
         category: category || "General",
         author: author || "",
+        source: source || "",
         bookmarkedAt: new Date().toISOString(),
       };
 
@@ -164,7 +174,7 @@ export const Card = ({ item, onPress }: Props) => {
           style={{ color: colors.textSecondary }}
           className="text-xs font-rubik"
         >
-          {formattedDate}
+          {source ? `${source} · ${formattedDate}` : formattedDate}
         </Text>
       </View>
     </TouchableOpacity>

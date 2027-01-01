@@ -98,6 +98,7 @@ export default function Explore() {
         publishedAt: article.publishedAt,
         category: params.filter || "General",
         author: article.author || "",
+        source: article.source.name,
       },
     });
   };
@@ -143,6 +144,7 @@ export default function Explore() {
               publishedAt: item.publishedAt,
               category: params.filter || "General",
               author: item.author || "",
+              source: item.source.name,
             }}
             onPress={() => handleCardPress(item)}
           />

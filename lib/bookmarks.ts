@@ -12,6 +12,7 @@ export interface BookmarkedArticle {
   publishedAt: string;
   category: string;
   author: string;
+  source?: string; // Missing on articles saved before this was added
   bookmarkedAt: string;
 }
 

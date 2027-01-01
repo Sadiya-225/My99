@@ -78,6 +78,7 @@ export default function Bookmarks() {
         publishedAt: article.publishedAt,
         category: article.category,
         author: article.author || "",
+        source: article.source || "",
       },
     });
   };
@@ -133,7 +134,7 @@ export default function Bookmarks() {
             style={{ color: colors.textSecondary }}
             className="text-xs font-rubik"
           >
-            {formattedDate}
+            {item.source ? `${item.source} · ${formattedDate}` : formattedDate}
           </Text>
         </View>
       </TouchableOpacity>

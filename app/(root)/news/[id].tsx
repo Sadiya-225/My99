@@ -38,6 +38,7 @@ const NewsDetail = () => {
     publishedAt: string;
     category: string;
     author: string;
+    source: string;
   }>();
   const windowHeight = Dimensions.get("window").height;
   const [relatedNews, setRelatedNews] = useState<NewsArticle[]>([]);
@@ -131,6 +132,7 @@ const NewsDetail = () => {
         publishedAt: params.publishedAt,
         category: params.category,
         author: params.author || "",
+        source: params.source || "",
         bookmarkedAt: new Date().toISOString(),
       };
 
@@ -442,6 +444,14 @@ const NewsDetail = () => {
             >
               Brief News Description
             </Text>
+            {params.source ? (
+              <Text
+                style={{ color: colors.text }}
+                className="text-sm font-rubik-medium mt-2"
+              >
+                Source: {params.source}
+              </Text>
+            ) : null}
             <Text
               style={{ color: colors.textSecondary }}
               className="text-base font-rubik mt-2"
@@ -494,6 +504,7 @@ const NewsDetail = () => {
                         publishedAt: article.publishedAt,
                         category: params.category,
                         author: article.author || "",
+                        source: article.source.name,
                       },
                     });
                   }}
