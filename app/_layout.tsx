@@ -1,12 +1,15 @@
-import React, { useEffect, useState } from "react";
-import { router, SplashScreen, Stack } from "expo-router";
+import React, { useCallback, useEffect, useState } from "react";
+import { SplashScreen, Stack } from "expo-router";
 import "./global.css";
 import { useFonts } from "expo-font";
 import { ThemeProvider, useTheme } from "@/context/ThemeContext";
+import { WelcomeContext } from "@/context/WelcomeContext";
 import { StatusBar } from "expo-status-bar";
 
 function RootLayoutContent() {
   const { isDark } = useTheme();
+  const [entered, setEntered] = useState(false);
+  const enterApp = useCallback(() => setEntered(true), []);
 
   return (
     <>
@@ -16,10 +19,18 @@ function RootLayoutContent() {
           useSafeAreaInsets instead. */}
       <StatusBar style={isDark ? "light" : "dark"} />
 
-      <Stack>
-        <Stack.Screen name="sign-in" options={{ headerShown: false }} />
-        <Stack.Screen name="(root)" options={{ headerShown: false }} />
-      </Stack>
+      {/* Guards pick the first screen without a redirect at launch, which
+          could run before navigation was ready and leave a blank screen. */}
+      <WelcomeContext.Provider value={enterApp}>
+        <Stack screenOptions={{ headerShown: false }}>
+          <Stack.Protected guard={!entered}>
+            <Stack.Screen name="sign-in" />
+          </Stack.Protected>
+          <Stack.Protected guard={entered}>
+            <Stack.Screen name="(root)" />
+          </Stack.Protected>
+        </Stack>
+      </WelcomeContext.Provider>
     </>
   );
 }
@@ -34,16 +45,11 @@ export default function RootLayout() {
     "Rubik-SemiBold": require("../assets/fonts/Rubik-SemiBold.ttf"),
   });
 
-  const [isAuthenticated] = useState(false);
-
   useEffect(() => {
     if (fontsLoaded) {
       SplashScreen.hideAsync();
-      if (!isAuthenticated) {
-        router.replace("/sign-in");
-      }
     }
-  }, [fontsLoaded, isAuthenticated]);
+  }, [fontsLoaded]);
 
   if (!fontsLoaded) return null;
 

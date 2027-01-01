@@ -10,12 +10,10 @@ import React from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
 import images from "../constants/images";
 import icons from "../constants/icons";
-import { router } from "expo-router";
+import { useEnterApp } from "@/context/WelcomeContext";
 
 const SignIn = () => {
-  const handleContinue = () => {
-    router.replace("/(root)/(tabs)");
-  };
+  const handleContinue = useEnterApp();
 
   return (
     <SafeAreaView className="bg-white h-full">
@@ -35,7 +33,7 @@ const SignIn = () => {
           </Text>
           <TouchableOpacity
             onPress={handleContinue}
-            className="bg-white shadow-md shadow-zinc-300 rounded-full w-full py-4 mt-5"
+            className="bg-white border border-primary-300 shadow-md shadow-zinc-300 rounded-full w-full py-4 mt-5"
           >
             <View className="flex flex-row items-center justify-center">
               <Image
